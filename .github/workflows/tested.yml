@@ -17,7 +17,7 @@ jobs:
     name: Tested
     runs-on: ubuntu-latest
     steps:
-      - name: Needs the "status: tested" label
+      - name: 'Needs the "status: tested" label'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}

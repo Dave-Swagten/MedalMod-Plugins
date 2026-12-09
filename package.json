@@ -7,7 +7,7 @@
     "scripts": {
         "check": "node scripts/validate.mjs",
         "build": "node scripts/build.mjs",
-        "test": "node --test test/",
+        "test": "node --test test/*.test.mjs",
         "new": "node scripts/new.mjs"
     },
     "engines": { "node": ">=22" }
