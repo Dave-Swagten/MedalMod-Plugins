@@ -1,5 +1,5 @@
 {
-    "version": "1.0.1",
+    "version": "1.0.2",
     "authors": [
         {
             "name": "VitaminGaming16",
@@ -12,5 +12,5 @@
         "utility"
     ],
     "minMedalMod": "0.11.0",
-    "changes": "Automatic pywal colours with a compact settings page; starts reliably on Medal startup."
+    "changes": "Added a Use pywal colours switch; transparency now follows the active theme and works without pywal."
 }

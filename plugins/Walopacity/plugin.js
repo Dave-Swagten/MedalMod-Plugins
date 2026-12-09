@@ -1,13 +1,15 @@
-// Walopacity: paints Medal with the colours pywal picked from your wallpaper,
-// and makes Medal's window background translucent on Linux.
+// Walopacity: makes Medal's window background translucent on Linux and can
+// paint the UI with the colours pywal picked from your wallpaper.
 //
-// The colours are CSS overrides in Medal's window. Reading pywal's colors.json
-// and clearing the window background happen in Medal's main process, so they
-// live in `native`. Nothing here uses the network or starts other programs.
+// Transparency works with any active theme: Medal's own theme variables get an
+// alpha channel, so no colours are replaced when pywal is off. Reading pywal's
+// colors.json and clearing the window background happen in Medal's main
+// process, so they live in `native`. Nothing here uses the network or starts
+// other programs.
 //
 // Background transparency is done by clearing Electron's window background and
-// letting the palette's background layer carry an alpha channel. Video players
-// and images keep their own pixels, so only the UI backdrop becomes see-through.
+// letting the page's background layer carry an alpha channel. Video players and
+// images keep their own pixels, so only the UI backdrop becomes see-through.
 
 const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 
@@ -124,29 +126,33 @@ function resolveHome(file) {
 
 definePlugin({
     name: "Walopacity",
-    description: "Paints Medal with your pywal colours and makes its window background translucent on Linux.",
+    description: "Makes Medal's window background translucent and can paint the UI with your pywal colours. Linux only.",
     platforms: ["linux"],
     options: {
+        useWalColors: {
+            type: "boolean",
+            label: "Use pywal colours",
+            description: "Paint Medal with pywal's palette. Turn off to keep the active theme's colours and only make the window translucent.",
+            default: true,
+            onChange() {
+                this.apply?.();
+                if (this.settings.useWalColors !== false) this.reload?.();
+            },
+        },
         walPath: {
             type: "string",
             label: "pywal colours file",
-            description: "The colors.json pywal writes. ~ means your home folder.",
+            description: "The colors.json pywal writes. Only read while Use pywal colours is on. ~ means your home folder.",
             placeholder: "~/.cache/wal/colors.json",
             default: "~/.cache/wal/colors.json",
             onChange() {
-                this.reload?.();
+                if (this.settings.useWalColors !== false) this.reload?.();
             },
-        },
-        liveReload: {
-            type: "boolean",
-            label: "Follow pywal changes",
-            description: "Re-read the palette every few seconds, so a new wallpaper needs no restart.",
-            default: true,
         },
         transparentWindow: {
             type: "boolean",
             label: "Transparent window",
-            description: "Clear Medal's own window background so the palette's background can be see-through.",
+            description: "Clear Medal's own window background so the theme or palette background can be see-through.",
             default: true,
             onChange() {
                 this.apply?.();
@@ -208,8 +214,8 @@ definePlugin({
             return { ok: true, path: target, mtime: stat.mtimeMs, colors, background, foreground };
         },
 
-        // Makes Medal's window surface see-through. The palette's background
-        // layer supplies the colour; we only clear Electron's own backdrop.
+        // Makes Medal's window surface see-through. The page's background layer
+        // supplies the colour; we only clear Electron's own backdrop.
         setWindowTransparent() {
             let changed = 0;
             for (const win of medalWindows()) {
@@ -252,14 +258,23 @@ definePlugin({
             clearInterval(this.timer);
             this.timer = null;
         }
+        // 1.0.1 called the colour switch "Follow pywal changes", and turning it
+        // off did not stop the colours. Respect that old preference once, then
+        // use the new switch from then on.
+        if (this.settings.liveReload === false) {
+            if (this.settings.useWalColors !== false) this.settings.useWalColors = false;
+            this.settings.liveReload = true; // only migrate once
+        }
         this.palette = null;
         this.lastMtime = 0;
         this.createStyle();
-        await this.loadPalette(false);
+        const loaded = this.settings.useWalColors !== false ? await this.loadPalette(false) : false;
         if (!this.style) return; // switched off while pywal was being read
-        this.syncWindow();
+        // apply() also covers the case where pywal is missing or turned off:
+        // the window still becomes translucent over the active theme.
+        if (!loaded) this.apply();
         this.timer = setInterval(() => {
-            if (this.settings.liveReload) this.loadPalette(true);
+            if (this.settings.useWalColors !== false) this.loadPalette(true);
         }, 3000);
     },
 
@@ -280,9 +295,9 @@ definePlugin({
             } else {
                 (document.documentElement ?? document).append(style);
             }
-            // The palette may have been read before the page was ready. Now
-            // that the style is live, it is safe to clear the window surface.
-            if (this.palette) this.syncWindow();
+            // The style may have been filled in before the page was ready. Now
+            // that it is live, it is safe to clear the window surface.
+            if (this.style.textContent) this.syncWindow();
         };
         attach();
     },
@@ -332,10 +347,10 @@ definePlugin({
 
     syncWindow() {
         try {
-            // Without a palette (or before the style is attached) the window
-            // would be see-through with nothing behind it, so leave Medal solid.
+            // Before the style is attached the window would be see-through
+            // with nothing behind it, so leave Medal solid until then.
             const transparent =
-                !!this.settings.transparentWindow && !!this.palette && this.style?.isConnected === true;
+                !!this.settings.transparentWindow && this.style?.isConnected === true;
             const call = transparent
                 ? this.native.setWindowTransparent()
                 : this.native.restoreWindowBackground();
@@ -346,80 +361,120 @@ definePlugin({
     },
 
     apply() {
-        const palette = this.palette;
-        if (!palette || !this.style) return;
+        if (!this.style) return;
         const settings = this.settings;
-        const colors = palette.colors;
-
-        // pywal gives one background, one text colour and sixteen accents. The
-        // in-between layers are mixed from those, so every wallpaper stays
-        // readable without any per-colour setup.
-        const background = palette.background;
-        const text = palette.foreground;
-        const layer2 = mix(background, text, 0.94);
-        const layer3 = mix(background, text, 0.88);
-        const textSoft = mix(text, background, 0.78);
-        const textDim = mix(text, background, 0.56);
-        const stroke = mix(text, background, 0.34);
-        const neutral = mix(background, text, 0.9);
-        const accent = autoAccent(colors);
-        const secondary = colors.color3;
-        const tertiary = colors.color4;
-        const quaternary = colors.color5;
-        const danger = colors.color1;
-        const success = colors.color2;
-        const warning = colors.color3;
-        const selection = accent;
-
+        const palette = this.palette;
         const transparent = !!settings.transparentWindow;
-        const backgroundAlpha = transparent ? clamp(settings.backgroundOpacity, 0, 1) : 1;
-        const panelAlpha = transparent ? clamp(settings.panelOpacity, 0, 1) : 1;
+        const backgroundAlpha = clamp(settings.backgroundOpacity, 0, 1);
+        const panelAlpha = clamp(settings.panelOpacity, 0, 1);
 
-        const vars = [
-            `--color-first-layer:${rgba(background, backgroundAlpha)}`,
-            `--color-neutral-1000:${rgba(background, backgroundAlpha)}`,
-            `--color-foreground-1000:${rgba(background, backgroundAlpha)}`,
-            `--color-second-layer:${rgba(layer2, panelAlpha)}`,
-            `--color-foreground-950:${rgba(layer2, panelAlpha)}`,
-            `--color-third-layer:${rgba(layer3, panelAlpha)}`,
-            `--color-foreground-0:${text}`,
-            `--color-foreground-300:${textSoft}`,
-            `--color-foreground-500:${textDim}`,
-            `--color-foreground-700:${mix(text, background, 0.55)}`,
-            `--color-stroke-0:${text}`,
-            `--color-stroke-500:${stroke}`,
-            `--color-neutral-0:${text}`,
-            `--color-neutral-100:${mix(neutral, text, 0.15)}`,
-            `--color-neutral-200:${mix(neutral, text, 0.3)}`,
-            `--color-neutral-300:${mix(neutral, text, 0.45)}`,
-            `--color-neutral-500:${mix(neutral, text, 0.6)}`,
-            `--color-neutral-700:${mix(neutral, text, 0.75)}`,
-            `--color-neutral-800:${rgba(mix(neutral, text, 0.84), panelAlpha)}`,
-            `--color-neutral-900:${rgba(mix(neutral, text, 0.92), panelAlpha)}`,
-            `--color-neutral-950:${rgba(neutral, backgroundAlpha)}`,
-        ];
-        vars.push(...scale("brand-primary", accent, text, background, 400));
-        vars.push(...scale("brand-secondary", secondary, text, background, 400));
-        vars.push(...scale("brand-tertiary", tertiary, text, background, 400));
-        vars.push(...scale("brand-quaternary", quaternary, text, background, 400));
-        vars.push(...scale("danger", danger, text, background, 500));
-        vars.push(...scale("success", success, text, background, 500));
-        vars.push(...scale("warning", warning, text, background, 500));
+        if (settings.useWalColors !== false && palette) {
+            const colors = palette.colors;
 
-        // `:root:root` outranks MedalMod's own unlayered `:root` theme rules,
-        // which may be appended to the page after this style.
-        const rules = [`:root:root{${vars.join(";")}}`];
-        // Medal paints its content on top of the window's own background. When
-        // that background is cleared, `#app` supplies the palette colour, and
-        // the alpha in `--color-first-layer` lets the desktop show through.
-        rules.push("#app{background-color:var(--color-first-layer)!important}");
-        rules.push(
-            transparent
-                ? "html,body{background-color:transparent!important}"
-                : "html,body{background-color:var(--color-first-layer)!important}",
-        );
-        rules.push(`:root::selection{background:${rgba(selection, 0.35)};color:${text}}`);
-        this.style.textContent = rules.join("\n");
+            // pywal gives one background, one text colour and sixteen accents.
+            // The in-between layers are mixed from those, so every wallpaper
+            // stays readable without any per-colour setup.
+            const background = palette.background;
+            const text = palette.foreground;
+            const layer2 = mix(background, text, 0.94);
+            const layer3 = mix(background, text, 0.88);
+            const textSoft = mix(text, background, 0.78);
+            const textDim = mix(text, background, 0.56);
+            const stroke = mix(text, background, 0.34);
+            const neutral = mix(background, text, 0.9);
+            const accent = autoAccent(colors);
+            const secondary = colors.color3;
+            const tertiary = colors.color4;
+            const quaternary = colors.color5;
+            const danger = colors.color1;
+            const success = colors.color2;
+            const warning = colors.color3;
+            const selection = accent;
+            const bg = transparent ? backgroundAlpha : 1;
+            const panel = transparent ? panelAlpha : 1;
+
+            const vars = [
+                `--color-first-layer:${rgba(background, bg)}`,
+                `--color-neutral-1000:${rgba(background, bg)}`,
+                `--color-foreground-1000:${rgba(background, bg)}`,
+                `--color-second-layer:${rgba(layer2, panel)}`,
+                `--color-foreground-950:${rgba(layer2, panel)}`,
+                `--color-third-layer:${rgba(layer3, panel)}`,
+                `--color-foreground-0:${text}`,
+                `--color-foreground-300:${textSoft}`,
+                `--color-foreground-500:${textDim}`,
+                `--color-foreground-700:${mix(text, background, 0.55)}`,
+                `--color-stroke-0:${text}`,
+                `--color-stroke-500:${stroke}`,
+                `--color-neutral-0:${text}`,
+                `--color-neutral-100:${mix(neutral, text, 0.15)}`,
+                `--color-neutral-200:${mix(neutral, text, 0.3)}`,
+                `--color-neutral-300:${mix(neutral, text, 0.45)}`,
+                `--color-neutral-500:${mix(neutral, text, 0.6)}`,
+                `--color-neutral-700:${mix(neutral, text, 0.75)}`,
+                `--color-neutral-800:${rgba(mix(neutral, text, 0.84), panel)}`,
+                `--color-neutral-900:${rgba(mix(neutral, text, 0.92), panel)}`,
+                `--color-neutral-950:${rgba(neutral, bg)}`,
+            ];
+            vars.push(...scale("brand-primary", accent, text, background, 400));
+            vars.push(...scale("brand-secondary", secondary, text, background, 400));
+            vars.push(...scale("brand-tertiary", tertiary, text, background, 400));
+            vars.push(...scale("brand-quaternary", quaternary, text, background, 400));
+            vars.push(...scale("danger", danger, text, background, 500));
+            vars.push(...scale("success", success, text, background, 500));
+            vars.push(...scale("warning", warning, text, background, 500));
+
+            // `:root:root` outranks MedalMod's own unlayered `:root` theme
+            // rules, which may be appended to the page after this style.
+            const rules = [`:root:root{${vars.join(";")}}`];
+            // Medal paints its content on top of the window's own background.
+            // With that background cleared, `#app` supplies the colour, and the
+            // alpha in `--color-first-layer` lets the desktop show through.
+            rules.push("#app{background-color:var(--color-first-layer)!important}");
+            rules.push(
+                transparent
+                    ? "html,body{background-color:transparent!important}"
+                    : "html,body{background-color:var(--color-first-layer)!important}",
+            );
+            rules.push(`:root::selection{background:${rgba(selection, 0.35)};color:${text}}`);
+            this.style.textContent = rules.join("\n");
+        } else if (transparent) {
+            this.style.textContent = this.themeTransparencyCss(backgroundAlpha, panelAlpha);
+        } else {
+            // Nothing to paint: leave the active theme exactly as it is.
+            this.style.textContent = "";
+        }
         this.syncWindow();
+    },
+
+    // Makes the window translucent without changing any colours: Medal's own
+    // theme values are read through separate variables, then alpha versions are
+    // put on body. The two levels avoid a custom-property self-reference, so a
+    // theme change later follows automatically.
+    themeTransparencyCss(backgroundAlpha, panelAlpha) {
+        const percent = (value) => Math.round(clamp(value, 0, 1) * 1000) / 10;
+        const layers = [
+            ["first-layer", backgroundAlpha],
+            ["neutral-1000", backgroundAlpha],
+            ["foreground-1000", backgroundAlpha],
+            ["second-layer", panelAlpha],
+            ["foreground-950", panelAlpha],
+            ["third-layer", panelAlpha],
+            ["neutral-950", backgroundAlpha],
+            ["neutral-900", panelAlpha],
+            ["neutral-800", panelAlpha],
+        ];
+        const captures = layers.map(([name]) => `--walopacity-${name}:var(--color-${name})`);
+        const overrides = layers.map(
+            ([name, alpha]) =>
+                `--color-${name}:color-mix(in srgb,var(--walopacity-${name}) ${percent(alpha)}%,transparent)`,
+        );
+        return [
+            `:root{${captures.join(";")}}`,
+            // Higher specificity than a theme's own `body` or `:root` rules.
+            `:root:root body{${overrides.join(";")}}`,
+            "#app{background-color:var(--color-first-layer)!important}",
+            "html,body{background-color:transparent!important}",
+        ].join("\n");
     },
 });
