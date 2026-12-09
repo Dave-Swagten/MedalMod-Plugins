@@ -1,0 +1,14 @@
+{
+    "name": "medalmod-plugins",
+    "private": true,
+    "type": "module",
+    "description": "Plugins for MedalMod, browsable from Medal's settings",
+    "license": "GPL-3.0-or-later",
+    "scripts": {
+        "check": "node scripts/validate.mjs",
+        "build": "node scripts/build.mjs",
+        "test": "node --test test/",
+        "new": "node scripts/new.mjs"
+    },
+    "engines": { "node": ">=22" }
+}

@@ -1,0 +1,60 @@
+name: Plugin bug
+description: A plugin from the store doesn't work right
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For problems with MedalMod itself (settings pages, themes, built-in plugins), use [MedalMod's issues](https://github.com/Dave-Swagten/MedalMod/issues) instead.
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin
+      description: Its name, as shown in Medal's settings
+      placeholder: PlayerTweaks
+    validations:
+      required: true
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      description: Shown on its card under Settings › MedalMod › Plugins › Browse
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, and what happened instead
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows
+        - Linux (Medaltv-Linux)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: MedalMod and Medal versions
+      description: From Settings › MedalMod › Overview
+      placeholder: MedalMod v0.11.0, Medal 2649.724.1
+    validations:
+      required: true
+  - type: checkboxes
+    id: medal-update
+    attributes:
+      label: Medal update
+      options:
+        - label: It worked before and broke after Medal updated
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors
+      description: Open DevTools with Ctrl+Shift+I, go to Console, and paste red lines that mention MedalMod or the plugin
+      render: text

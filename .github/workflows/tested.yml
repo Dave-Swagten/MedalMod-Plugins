@@ -1,0 +1,41 @@
+# A pull request that changes plugins can only merge once a maintainer has tried it in Medal and added the
+# "status: tested" label. A new push undoes that: the new code hasn't been tried yet.
+#
+# Make "Tested" a required check in the branch protection for main for this to block merging.
+name: Tested
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  tested:
+    name: Tested
+    runs-on: ubuntu-latest
+    steps:
+      - name: Needs the "status: tested" label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          if ! gh pr diff "$PR" --repo "$REPO" --name-only | grep -q '^plugins/'; then
+            echo "No plugin changes, so no testing needed."
+            exit 0
+          fi
+          if [ "$ACTION" = "synchronize" ]; then
+            echo "::error::New commits since it was tested. A maintainer tries the new version and adds \"status: tested\" again."
+            exit 1
+          fi
+          if echo "$LABELS" | grep -q '"status: tested"'; then
+            echo "Tested by a maintainer."
+            exit 0
+          fi
+          echo "::error::Waiting for a maintainer to try this in Medal and add the \"status: tested\" label."
+          exit 1

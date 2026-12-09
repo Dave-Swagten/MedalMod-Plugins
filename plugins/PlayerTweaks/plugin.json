@@ -1,0 +1,7 @@
+{
+    "version": "1.0.0",
+    "authors": [{ "name": "Dave", "github": "Dave-Swagten" }],
+    "tags": ["player"],
+    "minMedalMod": "0.11.0",
+    "changes": "First version."
+}

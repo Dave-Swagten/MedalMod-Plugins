@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: MedalMod bug
+    url: https://github.com/Dave-Swagten/MedalMod/issues
+    about: Problems with MedalMod itself, its settings pages, themes or built-in plugins
+  - name: Writing a plugin
+    url: https://dave-swagten.github.io/MedalMod/plugins/
+    about: MedalMod's docs on how plugins work
+  - name: Discord
+    url: https://discord.gg/mXCenfP9kk
+    about: Questions and help

@@ -1,0 +1,28 @@
+[
+    { "name": "type: new plugin", "color": "b8e63c", "description": "Adds a plugin to the store" },
+    { "name": "type: plugin update", "color": "8bb52a", "description": "Changes a plugin that's already in the store" },
+    { "name": "type: plugin removal", "color": "5c7a1a", "description": "Takes a plugin out of the store" },
+    { "name": "type: store", "color": "1d76db", "description": "The store itself: scripts, workflows, site, docs" },
+
+    { "name": "risk: native code", "color": "d93f0b", "description": "Runs code on the user's PC, outside Medal's window" },
+    { "name": "risk: patches", "color": "fbca04", "description": "Changes Medal's code; can break after a Medal update" },
+    { "name": "risk: flagged", "color": "e99695", "description": "The check found lines a reviewer should look at closely" },
+
+    { "name": "platform: windows", "color": "0078d4", "description": "Only for Windows" },
+    { "name": "platform: linux", "color": "f9a825", "description": "Only for Linux (Medaltv-Linux)" },
+
+    { "name": "checks: failed", "color": "b60205", "description": "The store check found errors" },
+
+    { "name": "status: needs testing", "color": "c5def5", "description": "Waiting for a maintainer to try it in Medal" },
+    { "name": "status: tested", "color": "0e8a16", "description": "A maintainer tried it in Medal and it works; can merge" },
+    { "name": "status: changes requested", "color": "d4c5f9", "description": "Waiting on the author" },
+    { "name": "status: blocked", "color": "000000", "description": "Waiting on something else, like a MedalMod release" },
+
+    { "name": "bug", "color": "d73a4a", "description": "A store plugin doesn't work right" },
+    { "name": "plugin request", "color": "a2eeef", "description": "An idea for a plugin" },
+    { "name": "good first plugin", "color": "7057ff", "description": "A plugin idea that's a good start for new plugin authors" },
+    { "name": "medal update", "color": "fef2c0", "description": "Broken by a new Medal version" },
+    { "name": "question", "color": "cc317c", "description": "Asking how something works" },
+    { "name": "duplicate", "color": "cfd3d7", "description": "Already reported or requested" },
+    { "name": "wontfix", "color": "ffffff", "description": "Won't be added or changed" }
+]

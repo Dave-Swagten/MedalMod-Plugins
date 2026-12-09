@@ -1,0 +1,66 @@
+# Checks the plugins a pull request adds or changes, and saves a review (comment and labels) for review.yml to post.
+#
+# Runs with the pull request's code but no secrets and a read-only token, so a plugin's code can't do any harm
+# here. Posting the review needs write access, which is why review.yml does that part in a separate run.
+name: Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Store check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the base branch, to see what changed and the previous versions
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Test the store's scripts
+        run: npm test
+
+      - name: Check plugins
+        id: validate
+        env:
+          BASE: origin/${{ github.base_ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set +e
+          node scripts/validate.mjs --base "$BASE" --author "$AUTHOR" --head "$HEAD_SHA" --out review
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Save the review for review.yml
+        if: always()
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          mkdir -p review
+          echo "$PR" > review/pr.txt
+          echo "$ACTION" > review/event.txt
+          cat review/comment.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review
+          path: review/
+          retention-days: 7
+
+      - name: Fail on errors
+        if: steps.validate.outputs.status != '0'
+        run: |
+          echo "::error::The store check found errors. See the comment on the pull request, or this run's summary."
+          exit 1

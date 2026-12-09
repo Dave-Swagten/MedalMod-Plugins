@@ -1,0 +1,26 @@
+name: Plugin idea
+description: Suggest a plugin someone could make
+labels: ["plugin request"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should it do?
+      description: Describe it as you'd use it in Medal
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: What's annoying or missing now
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Check
+      options:
+        - label: It doesn't unlock Medal Premium features or get around Medal's limits (those won't be accepted)
+          required: true
+        - label: I searched the store and the open issues and it isn't there yet
+          required: true
+        - label: I'd like to make it myself

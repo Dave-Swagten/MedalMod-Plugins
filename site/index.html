@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedalMod Plugins</title>
+<meta name="description" content="Plugins for MedalMod, the unofficial client mod for the Medal.tv desktop app">
+<style>
+    :root { --bg: #14160f; --card: #1c1f15; --line: #2c3120; --text: #eef2e4; --muted: #9aa38a; --accent: #b8e63c; --warn: #f0a040; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+    main { max-width: 960px; margin: 0 auto; padding: 48px 20px 80px; }
+    h1 { margin: 0 0 6px; font-size: 32px; letter-spacing: -.02em; }
+    h1 span { color: var(--accent); }
+    .lead { margin: 0 0 28px; color: var(--muted); max-width: 640px; }
+    .lead b { color: var(--text); }
+    a { color: var(--accent); }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    input { flex: 1 1 240px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
+    input:focus { outline: none; border-color: var(--accent); }
+    .tag { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+    .tag[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .card { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+    .card h2 { margin: 0; font-size: 17px; display: flex; align-items: baseline; gap: 8px; }
+    .card h2 small { color: var(--muted); font-weight: 400; font-size: 13px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
+    .badges { display: flex; flex-wrap: wrap; gap: 4px; }
+    .badge { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: #ffffff10; color: var(--muted); }
+    .badge.warn { background: #f0a04022; color: var(--warn); }
+    .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+    .empty { padding: 40px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; }
+    footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+    <h1>MedalMod <span>Plugins</span></h1>
+    <p class="lead">
+        Plugins for <a href="https://github.com/Dave-Swagten/MedalMod">MedalMod</a>. To install one, open Medal and go to
+        <b>Settings › MedalMod › Plugins › Browse</b>. Want to make one? <a href="https://github.com/Dave-Swagten/MedalMod-Plugins/blob/main/CONTRIBUTING.md">Here's how</a>.
+    </p>
+    <div class="bar">
+        <input id="q" type="search" placeholder="Search plugins" aria-label="Search plugins">
+    </div>
+    <div class="bar" id="tags" role="group" aria-label="Filter by tag"></div>
+    <div class="grid" id="list" aria-live="polite"></div>
+    <footer>Not made, endorsed or supported by Medal. Plugins are reviewed and tested before they're listed, but use them at your own risk.</footer>
+</main>
+<script>
+const SYSTEMS = { win32: "Windows", linux: "Linux", darwin: "macOS" };
+const list = document.getElementById("list");
+const q = document.getElementById("q");
+const tagBar = document.getElementById("tags");
+let plugins = [];
+let tag = null;
+
+const el = (tag, props = {}, ...children) => {
+    const e = Object.assign(document.createElement(tag), props);
+    e.append(...children.filter(c => c != null));
+    return e;
+};
+
+function render() {
+    const text = q.value.trim().toLowerCase();
+    const shown = plugins.filter(p =>
+        (!tag || p.tags.includes(tag))
+        && (!text || [p.name, p.description, ...p.authors.map(a => a.name)].some(s => s.toLowerCase().includes(text))));
+    list.replaceChildren(...shown.map(p => el("article", { className: "card" },
+        el("h2", {}, el("a", { href: p.source, textContent: p.name }), el("small", { textContent: "v" + p.version })),
+        el("p", { textContent: p.description }),
+        el("div", { className: "badges" },
+            ...p.tags.map(t => el("span", { className: "badge", textContent: t })),
+            p.platforms ? el("span", { className: "badge", textContent: p.platforms.map(s => SYSTEMS[s] ?? s).join(", ") + " only" }) : null,
+            p.native.length ? el("span", { className: "badge warn", textContent: "Runs code on your PC" }) : null),
+        el("div", { className: "meta" },
+            el("span", { textContent: "by " + p.authors.map(a => a.name).join(", ") }),
+            el("span", { textContent: new Date(p.updated).toLocaleDateString() })))));
+    if (!shown.length) list.replaceChildren(el("div", { className: "empty", textContent: plugins.length ? "No plugins match." : "No plugins yet." }));
+}
+
+fetch("index.json", { cache: "no-cache" }).then(r => r.json()).then(index => {
+    plugins = index.plugins.sort((a, b) => a.name.localeCompare(b.name));
+    const tags = [...new Set(plugins.flatMap(p => p.tags))].sort();
+    tagBar.replaceChildren(...[null, ...tags].map(t => {
+        const b = el("button", { className: "tag", type: "button", textContent: t ?? "All" });
+        b.setAttribute("aria-pressed", String(t === tag));
+        b.onclick = () => { tag = t; tagBar.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); render(); };
+        return b;
+    }));
+    render();
+}).catch(() => list.replaceChildren(el("div", { className: "empty", textContent: "Couldn't load the plugin list." })));
+q.addEventListener("input", render);
+</script>
+</body>
+</html>
