@@ -1,7 +1,7 @@
 {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "authors": [{ "name": "Dave", "github": "Dave-Swagten" }],
     "tags": ["player"],
     "minMedalMod": "0.11.0",
-    "changes": "First version."
+    "changes": "The keys work as soon as a clip opens; before, Medal's title box took them until you clicked the video."
 }

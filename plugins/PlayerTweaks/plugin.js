@@ -9,12 +9,19 @@ const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 /** One frame at 60 fps; Medal records at 30 or 60, and 1/60 s is a frame or half of one */
 const FRAME = 1 / 60;
 
-let onLoaded, onVolume, onKey;
+let onLoaded, onVolume, onKey, onChoose;
 /** Volume changes we make ourselves, so they aren't remembered as the user's */
 let settingVolume = false;
 
 const inPlayer = el => el instanceof Element && !!el.closest(PLAYERS);
-const typing = t => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+const isField = t => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+
+/**
+ * Text fields the user picked: clicked into, or typed a letter in. When a clip opens, Medal puts the cursor in its
+ * title box by itself; until the user picks that box, the player's keys still work.
+ */
+let chosen = new WeakSet();
+const typing = t => isField(t) && (!inPlayer(t) || chosen.has(t));
 
 function openVideo() {
     const players = document.querySelectorAll(PLAYERS);
@@ -95,6 +102,15 @@ definePlugin({
             const percent = Math.round(video.volume * 100);
             if (percent !== settings.volume) settings.volume = percent;
         };
+        onChoose = e => {
+            if (e.type === "pointerdown") {
+                const field = e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]");
+                if (field) chosen.add(field);
+            } else if (e.key === "Tab" || (e.key.length === 1 && !",.<>".includes(e.key) && isField(e.target))) {
+                // tabbing into a field, or typing in one
+                setTimeout(() => { if (isField(document.activeElement)) chosen.add(document.activeElement); });
+            }
+        };
         onKey = e => {
             if (!settings.keys || e.ctrlKey || e.altKey || e.metaKey || typing(e.target)) return;
             const video = openVideo();
@@ -117,12 +133,17 @@ definePlugin({
 
         document.addEventListener("loadedmetadata", onLoaded, true);
         document.addEventListener("volumechange", onVolume, true);
+        window.addEventListener("pointerdown", onChoose, true);
+        window.addEventListener("keydown", onChoose, true);
         window.addEventListener("keydown", onKey, true);
     },
     stop() {
         document.removeEventListener("loadedmetadata", onLoaded, true);
         document.removeEventListener("volumechange", onVolume, true);
+        window.removeEventListener("pointerdown", onChoose, true);
+        window.removeEventListener("keydown", onChoose, true);
         window.removeEventListener("keydown", onKey, true);
+        chosen = new WeakSet();
         document.querySelectorAll(".medalmod-playertweaks-flash").forEach(el => el.remove());
     },
 });
