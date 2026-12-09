@@ -1,0 +1,16 @@
+{
+    "version": "1.0.1",
+    "authors": [
+        {
+            "name": "VitaminGaming16",
+            "github": "VitaminGaming16"
+        }
+    ],
+    "tags": [
+        "ui",
+        "linux",
+        "utility"
+    ],
+    "minMedalMod": "0.11.0",
+    "changes": "Automatic pywal colours with a compact settings page; starts reliably on Medal startup."
+}
