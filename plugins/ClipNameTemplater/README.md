@@ -11,19 +11,29 @@ same name.
 | --- | --- |
 | **Clip name template** | The name to build. Default: `{game_name} - {date} {time}`. |
 | **Name when no game is detected** | Used when Medal has no game for the clip. Default: `Desktop`. |
-| **`{date}` format** | How `{date}` is written. `{date_ISO}` is always `YYYY-MM-DD`. |
-| **`{time}` format** | How `{time}` is written. |
+| **`{date}` format** | Format pattern for `{date}`, e.g. `dd.MM.yyyy`. `{date_ISO}` is always `YYYY-MM-DD`. |
+| **`{time}` format** | Format pattern for `{time}`, e.g. `HH:mm:ss`. |
 | **`{counter}` sequence** | Scope of `{counter}`: off, per day, per game or per session. |
 | **Also name screenshots** | Use the same template for screenshots. Off by default. |
 | **Also name session recordings** | Use the same template for session recordings. Off by default. |
+
+### Date and time formats
+
+`{date}` and `{time}` formats are free text. Characters outside the tokens are kept as written, and `[text]` is
+kept literally.
+
+| Format | Tokens |
+| --- | --- |
+| `{date}` | `yyyy` / `yy` year, `MMMM` / `MMM` month name, `MM` / `M` month number, `dddd` / `ddd` / `EEEE` / `EEE` weekday name, `dd` / `d` day |
+| `{time}` | `HH` / `H` 24-hour, `hh` / `h` 12-hour, `mm` / `m` minutes, `ss` / `s` seconds, `tt` / `A` / `AM/PM` AM/PM, `TT` / `a` am/pm |
 
 ## Template tokens
 
 | Token | Value |
 | --- | --- |
 | `{game_name}` | Medal's name for the game, or the fallback above |
-| `{date}` | Local date, in the selected `{date}` format |
-| `{time}` | Local time, in the selected `{time}` format |
+| `{date}` | Local date, in the custom `{date}` format |
+| `{time}` | Local time, in the custom `{time}` format |
 | `{date_ISO}` | Local date as `YYYY-MM-DD` |
 | `{datetime_ISO}` | UTC timestamp in ISO 8601 form |
 | `{account_nickname}` | Your Medal display name |

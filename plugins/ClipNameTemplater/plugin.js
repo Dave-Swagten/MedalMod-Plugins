@@ -21,28 +21,53 @@ function localDate(d) {
 }
 
 function formatDate(d, format) {
-    const y = d.getFullYear();
-    const m = pad(d.getMonth() + 1);
-    const day = pad(d.getDate());
-    switch (format) {
-        case "DD/MM/YYYY": return `${day}/${m}/${y}`;
-        case "MM/DD/YYYY": return `${m}/${day}/${y}`;
-        case "DD.MM.YYYY": return `${day}.${m}.${y}`;
-        case "YYYYMMDD": return `${y}${m}${day}`;
-        default: return `${y}-${m}-${day}`;
-    }
+    const pattern = String(format ?? "").trim() || "YYYY-MM-DD";
+    const names = (options) => new Intl.DateTimeFormat(undefined, options).format(d);
+    return pattern.replace(
+        /\[([^\]]*)\]|YYYY|yyyy|YY|yy|MMMM|MMM|MM|M|dddd|ddd|DD|dd|D|d|EEEE|EEE/g,
+        (whole, literal) => {
+            if (literal !== undefined) return literal;
+            switch (whole) {
+                case "YYYY": case "yyyy": return String(d.getFullYear());
+                case "YY": case "yy": return pad(d.getFullYear() % 100);
+                case "MMMM": return names({ month: "long" });
+                case "MMM": return names({ month: "short" });
+                case "MM": return pad(d.getMonth() + 1);
+                case "M": return String(d.getMonth() + 1);
+                case "dddd": case "EEEE": return names({ weekday: "long" });
+                case "ddd": case "EEE": return names({ weekday: "short" });
+                case "DD": case "dd": return pad(d.getDate());
+                case "D": case "d": return String(d.getDate());
+                default: return whole;
+            }
+        },
+    );
 }
 
 function formatTime(d, format) {
-    const h = d.getHours();
-    const m = pad(d.getMinutes());
-    const s = pad(d.getSeconds());
-    if (format === "HH:mm:ss") return `${pad(h)}:${m}:${s}`;
-    if (format === "hh-mm-ss AM/PM") {
-        const hour = h % 12 || 12;
-        return `${pad(hour)}-${m}-${s} ${h < 12 ? "AM" : "PM"}`;
-    }
-    return `${pad(h)}-${m}-${s}`;
+    const pattern = String(format ?? "").trim() || "HH-mm-ss";
+    const hours = d.getHours();
+    const hour12 = hours % 12 || 12;
+    const meridiem = hours < 12 ? "AM" : "PM";
+    return pattern.replace(
+        /\[([^\]]*)\]|AM\/PM|HH|H|hh|h|mm|m|ss|s|tt|TT|A|a/g,
+        (whole, literal) => {
+            if (literal !== undefined) return literal;
+            switch (whole) {
+                case "HH": return pad(hours);
+                case "H": return String(hours);
+                case "hh": return pad(hour12);
+                case "h": return String(hour12);
+                case "mm": return pad(d.getMinutes());
+                case "m": return String(d.getMinutes());
+                case "ss": return pad(d.getSeconds());
+                case "s": return String(d.getSeconds());
+                case "AM/PM": case "tt": case "A": return meridiem;
+                case "TT": case "a": return meridiem.toLowerCase();
+                default: return whole;
+            }
+        },
+    );
 }
 
 function formatDateTime(d) {
@@ -389,27 +414,17 @@ definePlugin({
             default: "Desktop",
         },
         dateFormat: {
-            type: "select",
+            type: "string",
             label: "{date} format",
-            description: "{date_ISO} is always YYYY-MM-DD",
-            choices: [
-                { value: "YYYY-MM-DD", label: "2026-12-31" },
-                { value: "DD/MM/YYYY", label: "31/12/2026" },
-                { value: "MM/DD/YYYY", label: "12/31/2026" },
-                { value: "DD.MM.YYYY", label: "31.12.2026" },
-                { value: "YYYYMMDD", label: "20261231" },
-            ],
+            description: "{date_ISO} is always YYYY-MM-DD. Tokens: yyyy, yy, MMMM, MMM, MM, M, dddd, ddd, EEEE, EEE, dd, d; [text] literal",
+            placeholder: "dd.MM.yyyy",
             default: "YYYY-MM-DD",
         },
         timeFormat: {
-            type: "select",
+            type: "string",
             label: "{time} format",
-            description: "How {time} is written",
-            choices: [
-                { value: "HH-mm-ss", label: "20-22-31" },
-                { value: "HH:mm:ss", label: "20:22:31" },
-                { value: "hh-mm-ss AM/PM", label: "08-22-31 PM" },
-            ],
+            description: "How {time} is written. Tokens: HH, H, hh, h, mm, m, ss, s, tt, A, a; [text] literal",
+            placeholder: "HH:mm:ss",
             default: "HH-mm-ss",
         },
         counterScope: {
