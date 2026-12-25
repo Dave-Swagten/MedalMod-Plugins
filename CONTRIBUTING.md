@@ -3,6 +3,9 @@
 Anyone can submit a plugin. Every plugin is checked by a bot, read by a maintainer and tried in Medal before it goes
 live, so people installing it from Medal's settings can trust it.
 
+New to this? MedalMod's docs explain [how to write a plugin](https://dave-swagten.github.io/MedalMod/plugins/) and give
+a short version of [sharing one](https://dave-swagten.github.io/MedalMod/plugins/sharing/).
+
 ## 1. Write it
 
 You'll need [Node.js](https://nodejs.org) 22 or newer and git.
@@ -19,9 +22,10 @@ That makes `plugins/MyPlugin/` with three files:
 | --- | --- |
 | `plugin.js` | The plugin: one file that calls `definePlugin({...})` once, the same as a [drop-in plugin](https://dave-swagten.github.io/MedalMod/plugins/). |
 | `plugin.json` | Store details: `version`, `authors`, `tags`, and optionally `minMedalMod` and `changes`. |
-| `README.md` | The plugin's page in the store: what it does, how to use it, what each setting does. |
+| `README.md` | What the store's **How to use it** link opens: what it does, how to use it, what each setting does. |
 
-You can add one `screenshot.png`, `.jpg` or `.webp` (up to 1 MB). Plugins that change how Medal looks should have one.
+You can add one `screenshot.png`, `.jpg` or `.webp` (up to 1 MB), which the store's website shows. Plugins
+that change how Medal looks should have one.
 
 **plugin.json:**
 
@@ -46,7 +50,8 @@ The plugin's name, description and which systems it runs on (`platforms`) come f
 ## 2. Try it in Medal
 
 Copy `plugin.js` into MedalMod's plugins folder as `MyPlugin.js` (**Settings › MedalMod › Plugins › Plugins folder**),
-restart Medal, switch it on and use it. Then check:
+switch it on and use it. It shows up right away, and reloads when you save it again. If it has patches or native code,
+restart Medal first. Then check:
 
 - It does what the description says, and nothing else.
 - Switching it **off** puts Medal back exactly as it was: no leftover buttons, styles or listeners.

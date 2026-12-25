@@ -35,6 +35,7 @@ writeFileSync(join(dir, "README.md"), `# ${name}\n\nWhat it does, how to use it,
 
 console.log(`Created ${dir}/. Next:
   1. Write your plugin in ${dir}/plugin.js and fill in ${dir}/plugin.json (your GitHub username!)
-  2. Copy plugin.js into MedalMod's plugins folder as ${name}.js, restart Medal and try it
+  2. Copy plugin.js into MedalMod's plugins folder as ${name}.js and try it
+     (restart Medal first if it has patches or native code)
   3. npm run check
   4. Open a pull request`);

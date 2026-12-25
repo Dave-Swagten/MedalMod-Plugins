@@ -2,13 +2,15 @@
 
 Plugins for [MedalMod](https://github.com/Dave-Swagten/MedalMod), the unofficial client mod for the Medal.tv desktop app.
 
-**Install them from Medal:** Settings › MedalMod › Plugins › **Browse**. Pick a plugin, click **Install**, restart Medal.
-Updates show up there too. You can also [browse the store on the web](https://dave-swagten.github.io/MedalMod-Plugins/).
+**Install them from Medal:** Settings › MedalMod › Plugins › **Browse**. Pick a plugin and click **Install**.
+It starts right away; plugins that run code on your PC or change Medal's code ask you to restart Medal first. Updates
+show up there too. You can also [browse the store on the web](https://dave-swagten.github.io/MedalMod-Plugins/).
 
 ## Make your own
 
 Anyone can add a plugin with a pull request. See **[CONTRIBUTING.md](CONTRIBUTING.md)**: it takes one command to start
-one, and every submission is checked by a bot and tried in Medal by a maintainer before it goes live.
+one, and every submission is checked by a bot and tried in Medal by a maintainer before it goes live. New to MedalMod's
+plugins? Start with [Basic Plugin Setup](https://dave-swagten.github.io/MedalMod/plugins/).
 
 ## How it works
 
@@ -34,11 +36,12 @@ plugin, and refuses it if the hash doesn't match.
 1. **Settings › Pages**: set the source to **GitHub Actions**.
 2. **Actions › Labels › Run workflow**, once, to create the labels.
 3. **Settings › Rules › Rulesets**, for `main`: require a pull request with 1 approval and code owner review, and the
-   status checks **Store check** and **Tested**.
+   status checks **Store check** and **Tested**. Also turn on **Dismiss stale pull request approvals when new commits are
+   pushed**, so code can't change after you approved it.
 4. **Settings › Actions › General**: require approval for workflows from first-time contributors.
 
-To review a plugin: read the bot's comment and the code, put `plugin.js` in your plugins folder, restart Medal, try
-it, then add **status: tested** and approve.
+To review a plugin: read the bot's comment and the code, put `plugin.js` in your plugins folder, try it in
+Medal (restart first if it has patches or native code), then add **status: tested** and approve.
 
 ## License
 

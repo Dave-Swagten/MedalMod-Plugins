@@ -10,7 +10,7 @@ export const REPO_URL = "https://github.com/Dave-Swagten/MedalMod-Plugins";
 
 /**
  * Labels the review bot manages: it adds and removes these to match each pull request. Any other label (the
- * status ones especially) is left to people. Must exist in .github/labels.yml.
+ * status ones especially) is left to people. Must exist in .github/labels.json.
  */
 export const BOT_LABELS = [
     "type: new plugin", "type: plugin update", "type: plugin removal", "type: store",
