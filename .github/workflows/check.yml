@@ -44,13 +44,8 @@ jobs:
 
       - name: Save the review for review.yml
         if: always()
-        env:
-          PR: ${{ github.event.pull_request.number }}
-          ACTION: ${{ github.event.action }}
         run: |
           mkdir -p review
-          echo "$PR" > review/pr.txt
-          echo "$ACTION" > review/event.txt
           cat review/comment.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         if: always()

@@ -123,6 +123,5 @@ test("pull request mode: version bumps and authors", () => {
     assert.equal(validate("someone"), 0);
     const labels = JSON.parse(readFileSync(join(root, "review", "labels.json"), "utf8"));
     assert.deepEqual(labels.set, ["type: plugin update"]);
-    assert.equal(labels.needsTesting, "status: needs testing");
     rmSync(root, { recursive: true, force: true });
 });

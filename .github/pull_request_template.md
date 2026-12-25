@@ -15,7 +15,7 @@ Read CONTRIBUTING.md first if you haven't: https://github.com/Dave-Swagten/Medal
 
 <!--
 Install your plugin.js by putting it in the plugins folder (Settings › MedalMod › Plugins › Plugins folder),
-restart Medal and use it. Copy the versions from Settings › MedalMod › Overview.
+restart Medal if it has patches or native code, and use it. Copy the versions from Settings › MedalMod › Overview.
 -->
 
 | | |

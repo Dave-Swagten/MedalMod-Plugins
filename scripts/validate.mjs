@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { BOT_LABELS, MAINTAINERS, NEEDS_TESTING, REPO_URL } from "./config.mjs";
+import { BOT_LABELS, MAINTAINERS, REPO_URL } from "./config.mjs";
 import { checkCollisions, compareVersions, inspectPlugin, parseVersion, pluginFolders } from "./lib/inspect.mjs";
 
 const { values: args } = parseArgs({
@@ -120,8 +120,6 @@ if (args.out) {
     if (failed) labels.add("checks: failed");
     writeFileSync(join(out, "labels.json"), JSON.stringify({
         set: [...labels].filter(l => BOT_LABELS.includes(l)),
-        managed: BOT_LABELS,
-        needsTesting: changed.length || removed.length ? NEEDS_TESTING : null,
     }, null, 2));
     writeFileSync(join(out, "comment.md"), comment());
 }
@@ -154,7 +152,6 @@ function comment() {
                 ["Authors", meta?.authors?.map?.(a => `${a.name} (@${a.github})`).join(", ") || "?"],
                 ["Tags", meta?.tags?.join?.(", ") || "?"],
                 ["Systems", info.platforms ? info.platforms.map(p => ({ win32: "Windows", linux: "Linux", darwin: "macOS" })[p] ?? p).join(", ") : "All"],
-                ["On when installed", info.enabledByDefault ? "Yes (enabledByDefault)" : "No"],
                 ["Native code", info.native.length ? `⚠️ Yes: \`${info.native.join("`, `")}\`` : "No"],
                 ["Patches Medal's code", info.patches.length ? `${info.patches.length}: ${info.patches.map(p => `\`${p.slice(0, 60)}\``).join(", ")}` : "No"],
                 ["Options", info.options.length ? info.options.map(o => `\`${o}\``).join(", ") : "None"],

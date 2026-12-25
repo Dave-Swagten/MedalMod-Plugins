@@ -53,8 +53,7 @@ body:
       options:
         - label: It worked before and broke after Medal updated
   - type: textarea
-    id: console
+    id: logs
     attributes:
-      label: Console errors
-      description: Open DevTools with Ctrl+Shift+I, go to Console, and paste red lines that mention MedalMod or the plugin
-      render: text
+      label: Logs
+      description: Click Share logs under Settings › MedalMod › Overview (MedalMod 0.12.0 or newer) and save the file. Read it through, then drag it in here
