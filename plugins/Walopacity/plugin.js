@@ -126,13 +126,13 @@ function resolveHome(file) {
 
 definePlugin({
     name: "Walopacity",
-    description: "Makes Medal's window background translucent and can paint the UI with your pywal colours. Linux only.",
+    description: "Makes Medal's window background translucent and can paint the UI with your pywal colours",
     platforms: ["linux"],
     options: {
         useWalColors: {
             type: "boolean",
             label: "Use pywal colours",
-            description: "Paint Medal with pywal's palette. Turn off to keep the active theme's colours and only make the window translucent.",
+            description: "Paint Medal with pywal's palette. Turn off to keep the active theme's colours and only make the window translucent",
             default: true,
             onChange() {
                 this.apply?.();
@@ -142,17 +142,29 @@ definePlugin({
         walPath: {
             type: "string",
             label: "pywal colours file",
-            description: "The colors.json pywal writes. Only read while Use pywal colours is on. ~ means your home folder.",
+            description: "The colors.json pywal writes. Only read while Use pywal colours is on. ~ means your home folder",
             placeholder: "~/.cache/wal/colors.json",
             default: "~/.cache/wal/colors.json",
             onChange() {
                 if (this.settings.useWalColors !== false) this.reload?.();
             },
         },
+        refreshSeconds: {
+            type: "number",
+            label: "Palette refresh rate",
+            description: "How often to re-read the palette, in seconds 5-3000. 0 - only refreshes on launch",
+            min: 0,
+            max: 3000,
+            step: 1,
+            default: 5,
+            onChange() {
+                if (this.style) this.startTimer?.();
+            },
+        },
         transparentWindow: {
             type: "boolean",
             label: "Transparent window",
-            description: "Clear Medal's own window background so the theme or palette background can be see-through.",
+            description: "Clear Medal's own window background so the theme or palette background can be see-through",
             default: true,
             onChange() {
                 this.apply?.();
@@ -161,7 +173,7 @@ definePlugin({
         backgroundOpacity: {
             type: "number",
             label: "Background opacity",
-            description: "How opaque the window background is. 0 is invisible, 1 is solid.",
+            description: "How opaque the window background is. 0 is invisible, 1 is solid",
             min: 0,
             max: 1,
             step: 0.05,
@@ -173,7 +185,7 @@ definePlugin({
         panelOpacity: {
             type: "number",
             label: "Panel opacity",
-            description: "How opaque cards and panels are. Keep this high so text stays readable.",
+            description: "How opaque cards and panels are. Keep this high so text stays readable",
             min: 0,
             max: 1,
             step: 0.05,
@@ -273,9 +285,23 @@ definePlugin({
         // apply() also covers the case where pywal is missing or turned off:
         // the window still becomes translucent over the active theme.
         if (!loaded) this.apply();
+        this.startTimer();
+    },
+
+    // Re-reads the palette on the configured interval. 0 means "after launch
+    // only"; 1-4 seconds are raised to 5 so the file is not polled too often.
+    startTimer() {
+        if (this.timer) {
+            clearInterval(this.timer);
+            this.timer = null;
+        }
+        const raw = Number(this.settings.refreshSeconds);
+        const value = Number.isFinite(raw) ? Math.round(Math.min(3000, Math.max(0, raw))) : 5;
+        const seconds = value === 0 ? 0 : Math.max(5, value);
+        if (seconds === 0) return;
         this.timer = setInterval(() => {
             if (this.settings.useWalColors !== false) this.loadPalette(true);
-        }, 3000);
+        }, seconds * 1000);
     },
 
     // MedalMod starts plugins before the page has a <head>, and appending to a

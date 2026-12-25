@@ -27,8 +27,8 @@ layer then paints the backdrop with an alpha channel, so only the UI background 
 
 **Use pywal colours on:** the style replaces Medal's background, text and accent variables with values from pywal's
 palette. The in-between layers are mixed from the palette's background and text colours, so every wallpaper stays
-readable without any per-colour setup. While this switch is on, the plugin re-reads `colors.json` every few seconds,
-so running `wal -i` updates Medal without a restart.
+readable without any per-colour setup. While this switch is on, the plugin re-reads `colors.json` at the **Palette
+refresh rate** you set, so running `wal -i` updates Medal without a restart.
 
 **Use pywal colours off:** the plugin changes no colours at all. It reads Medal's active theme values for the
 background layers, adds alpha to them, and leaves text, accents, borders and images untouched. This also works with
@@ -46,6 +46,7 @@ leaves Medal as it was.
 | --- | --- |
 | **Use pywal colours** | Paint Medal with pywal's palette and follow palette changes. Turn it off to keep the active theme's colours and only make the window translucent. Applies immediately. |
 | **pywal colours file** | Where to read the palette. Defaults to `~/.cache/wal/colors.json`. Only read while **Use pywal colours** is on. `~` means your home folder. |
+| **Palette refresh rate** | How often to re-read the palette, in seconds, from 0 to 3000. `0` reads it once after launch and never again; `1`-`4` are treated as `5`. Default `5`. |
 | **Transparent window** | Clear Medal's Electron window background. Turn this off to keep the window solid and only change colours. |
 | **Background opacity** | How opaque the window background is: `0` is invisible, `1` is solid. Default `0.45`. |
 | **Panel opacity** | How opaque cards, menus and panels are. Keep this high so text stays readable. Default `0.9`. |
