@@ -1,0 +1,16 @@
+{
+    "version": "1.0.1",
+    "authors": [
+        {
+            "name": "VitaminGaming16",
+            "github": "VitaminGaming16"
+        }
+    ],
+    "tags": [
+        "recording",
+        "library",
+        "utility"
+    ],
+    "minMedalMod": "0.11.0",
+    "changes": "Custom {date} and {time} format fields replace the fixed presets."
+}
